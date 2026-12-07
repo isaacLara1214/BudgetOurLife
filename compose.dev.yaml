@@ -1,0 +1,45 @@
+# Local development stack: Postgres + the Go API with live reload.
+#   make dev       start (foreground, Ctrl-C to stop)
+#   make dev-db    start only Postgres (run the API on the host instead)
+#   make down      stop everything (data is kept in the pgdata volume)
+name: budgetourlife
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: budget
+      POSTGRES_PASSWORD: budget
+      POSTGRES_DB: budget
+    ports:
+      - "127.0.0.1:5432:5432" # localhost only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U budget -d budget"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      DATABASE_URL: postgres://budget:budget@db:5432/budget?sslmode=disable
+      API_ADDR: ":8080"
+      APP_ENV: dev
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - .:/src
+      - gomod:/go/pkg/mod
+      - gocache:/root/.cache/go-build
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  gomod:
+  gocache:

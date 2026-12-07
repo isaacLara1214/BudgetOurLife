@@ -1,0 +1,11 @@
+# Dev-only image: Go toolchain + live reload via air (a go.mod tool).
+# The source is bind-mounted at /src by compose.dev.yaml, so nothing is copied here.
+FROM golang:1.27-alpine
+
+WORKDIR /src
+
+# Pre-download modules so the first `air` start is faster.
+COPY go.mod go.sum ./
+RUN go mod download
+
+CMD ["go", "tool", "air", "-c", ".air.toml"]
