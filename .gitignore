@@ -1,0 +1,21 @@
+# Go
+/tmp/
+/bin/
+*.test
+coverage.out
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Web
+node_modules/
+web/dist/
+web/dev-dist/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
